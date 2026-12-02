@@ -1,3 +1,3 @@
-"""Toolkit for our course project. Replace this line with one sentence about the project."""
+"""Toolkit for flagging brute-force login attempts in an SSH authentication log."""
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
