@@ -20,7 +20,7 @@ _LOGIN = re.compile(
 )
 
 
-def parse_line(line, year=2025):
+def parse_line(line: str, year: int = 2025) -> dict | None:
     """Parse one syslog line into a login-attempt record.
 
     Parameters
@@ -75,7 +75,7 @@ def parse_line(line, year=2025):
     }
 
 
-def load_auth_log(path, year=2025):
+def load_auth_log(path: str | Path, year: int = 2025) -> pd.DataFrame:
     """Load an authentication log into a table of login attempts.
 
     Parameters
@@ -116,7 +116,9 @@ def load_auth_log(path, year=2025):
     return df
 
 
-def validate_auth_log(df, required=REQUIRED_COLUMNS):
+def validate_auth_log(
+    df: pd.DataFrame, required: list[str] = REQUIRED_COLUMNS
+) -> pd.DataFrame:
     """Check that a login-attempt table is complete and internally consistent.
 
     Parameters

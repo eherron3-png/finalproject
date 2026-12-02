@@ -5,19 +5,19 @@ import numpy as np
 import pandas as pd
 
 
-def _require(df, columns):
+def _require(df: pd.DataFrame, columns: list[str]) -> None:
     """Raise ValueError if ``df`` lacks any of ``columns``."""
     missing = [c for c in columns if c not in df.columns]
     if missing:
         raise ValueError(f"Missing required column(s): {missing}")
 
 
-def _failures(df):
+def _failures(df: pd.DataFrame) -> pd.DataFrame:
     """Return only the failed login attempts."""
     return df[~df["success"]]
 
 
-def failures_per_ip_per_hour(df):
+def failures_per_ip_per_hour(df: pd.DataFrame) -> pd.DataFrame:
     """Count failed logins for each source IP in each clock hour.
 
     Parameters
@@ -42,7 +42,7 @@ def failures_per_ip_per_hour(df):
     return counts.sort_values("failures", ascending=False, ignore_index=True)
 
 
-def flag_brute_force(df, threshold=30):
+def flag_brute_force(df: pd.DataFrame, threshold: int = 30) -> pd.DataFrame:
     """Flag IP addresses with many failed logins within one clock hour.
 
     Parameters
@@ -68,7 +68,7 @@ def flag_brute_force(df, threshold=30):
     return counts[counts["failures"] >= threshold].reset_index(drop=True)
 
 
-def distinct_users_per_ip(df):
+def distinct_users_per_ip(df: pd.DataFrame) -> pd.Series:
     """Count how many different usernames each IP tried unsuccessfully.
 
     A high count from one IP with few attempts per name indicates password spraying.
@@ -92,7 +92,7 @@ def distinct_users_per_ip(df):
     return _failures(df).groupby("ip")["user"].nunique().sort_values(ascending=False)
 
 
-def failure_ratio_per_ip(df):
+def failure_ratio_per_ip(df: pd.DataFrame) -> pd.Series:
     """Fraction of each IP's login attempts that failed.
 
     Parameters
@@ -114,7 +114,7 @@ def failure_ratio_per_ip(df):
     return 1.0 - df.groupby("ip")["success"].mean()
 
 
-def flag_subnets(df, threshold=100, prefix=24):
+def flag_subnets(df: pd.DataFrame, threshold: int = 100, prefix: int = 24) -> pd.DataFrame:
     """Flag subnets with many failures in one day, to catch distributed attacks.
 
     Per-IP thresholds miss attacks spread over many addresses; summing failures over
@@ -156,7 +156,9 @@ def flag_subnets(df, threshold=100, prefix=24):
     return flagged.sort_values("failures", ascending=False, ignore_index=True)
 
 
-def find_compromises(df, min_failures=20, window_minutes=120):
+def find_compromises(
+    df: pd.DataFrame, min_failures: int = 20, window_minutes: float = 120
+) -> pd.DataFrame:
     """Find successful logins that follow a burst of failures from the same IP.
 
     Parameters
@@ -197,7 +199,7 @@ def find_compromises(df, min_failures=20, window_minutes=120):
     return out.sort_values("timestamp", ignore_index=True)
 
 
-def external_successes(df, internal="10.0.0.0/8"):
+def external_successes(df: pd.DataFrame, internal: str = "10.0.0.0/8") -> pd.DataFrame:
     """List successful logins from outside the internal network.
 
     Parameters
