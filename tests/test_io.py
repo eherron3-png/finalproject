@@ -149,3 +149,17 @@ def test_validate_rejects_bad_port(good_table):
     good_table.loc[0, "port"] = 70000
     with pytest.raises(ValueError, match="port"):
         validate_auth_log(good_table)
+
+
+def test_validate_rejects_log_with_only_noise_lines(tmp_path):
+    # A log with no login attempts loads as an empty table, which validation must reject.
+    path = tmp_path / "noise.log"
+    path.write_text(SESSION_NOISE + "\n")
+    with pytest.raises(ValueError, match="empty"):
+        validate_auth_log(load_auth_log(path))
+
+
+def test_load_auth_log_uses_given_year(tiny_log):
+    # Syslog lines have no year, so the year argument must end up in every timestamp.
+    df = load_auth_log(tiny_log, year=2024)
+    assert df["timestamp"].dt.year.eq(2024).all()
